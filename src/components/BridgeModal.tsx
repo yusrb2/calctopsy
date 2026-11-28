@@ -97,7 +97,7 @@ export function BridgeModal() {
       open={Boolean(target)}
       onClose={handleClose}
       badge={dict.bridge.badge}
-      badgeClass="bg-marigold text-ink"
+      badgeClass="bg-amber text-ink"
       title={dict.bridge.title}
     >
       <p class="text-xs text-ink-muted leading-relaxed">{dict.bridge.subtitle}</p>
@@ -116,8 +116,8 @@ export function BridgeModal() {
               'paper-key py-2 px-3 rounded-xl text-xs font-bold',
               entryType === mode
                 ? mode === 'expense'
-                  ? 'bg-terracotta text-surface'
-                  : 'bg-spruce text-surface'
+                  ? 'bg-stamp-red text-surface'
+                  : 'bg-signal text-surface'
                 : 'bg-well text-ink-muted'
             )}
           >
@@ -140,7 +140,7 @@ export function BridgeModal() {
             }
             class="w-full bg-well/60 border-[1.5px] border-border rounded-xl px-3 py-2 mono-num text-sm font-bold text-ink focus:outline-none focus:bg-surface"
           />
-          <div class="mono-num text-[11px] font-bold text-spruce">
+          <div class="mono-num text-[11px] font-bold text-signal">
             {formatIdr(amount, currentLang)}
           </div>
         </label>
@@ -171,7 +171,7 @@ export function BridgeModal() {
               }}
               class={cn(
                 'paper-key px-2.5 py-1.5 rounded-xl text-[11px] font-bold',
-                category === cat ? 'bg-marigold text-ink' : 'bg-well text-ink-muted'
+                category === cat ? 'bg-amber text-ink' : 'bg-well text-ink-muted'
               )}
             >
               {dict.bridge.categories[cat]}
@@ -220,7 +220,7 @@ export function BridgeModal() {
           type="button"
           onClick={handleOpenWalletomy}
           disabled={amount <= 0}
-          class="paper-key flex-1 bg-spruce text-surface text-xs font-bold px-3.5 py-2.5 rounded-xl flex items-center justify-center gap-1.5"
+          class="paper-key flex-1 bg-signal text-surface text-xs font-bold px-3.5 py-2.5 rounded-xl flex items-center justify-center gap-1.5"
         >
           <span>{dict.bridge.openBtn}</span>
           <ExternalLink class="w-3.5 h-3.5" strokeWidth={2.5} />

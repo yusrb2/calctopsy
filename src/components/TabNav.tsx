@@ -13,8 +13,8 @@ const TAB_ITEMS: Array<{
   id: TabId;
   activeClass: string;
 }> = [
-  { id: 'calc', activeClass: 'bg-marigold text-ink' },
-  { id: 'split', activeClass: 'bg-spruce-soft text-spruce' },
+  { id: 'calc', activeClass: 'bg-signal text-surface' },
+  { id: 'split', activeClass: 'bg-amber text-ink' },
   { id: 'sheets', activeClass: 'bg-well text-ink' },
 ];
 
@@ -38,7 +38,7 @@ export function TabNav({ activeTab, onSelect }: TabNavProps) {
       aria-label="Primary navigation"
       class="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-0 z-40 px-3.5 pointer-events-none"
     >
-      <div class="max-w-[420px] mx-auto rounded-full bg-ink text-surface p-1.5 border-[1.5px] border-border shadow-[0_12px_24px_-6px_rgba(22,25,23,0.42)] grid grid-cols-3 gap-1 pointer-events-auto">
+      <div class="max-w-[420px] mx-auto rounded-full bg-graphite text-surface p-1.5 border-[1.5px] border-border shadow-[0_12px_24px_-6px_rgba(24,26,28,0.42)] grid grid-cols-3 gap-1 pointer-events-auto">
         {TAB_ITEMS.map((tab) => {
           const isActive = activeTab === tab.id;
           const label = dict.tabs[tab.id];

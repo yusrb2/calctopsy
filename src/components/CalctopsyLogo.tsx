@@ -17,8 +17,8 @@ export function CalctopsyLogo({ class: className = 'w-9 h-9' }: CalctopsyLogoPro
         width="464"
         height="464"
         rx="112"
-        fill="#F3EFE6"
-        stroke="#161917"
+        fill="#EFECE6"
+        stroke="#181A1C"
         stroke-width="20"
       />
       <rect
@@ -27,8 +27,8 @@ export function CalctopsyLogo({ class: className = 'w-9 h-9' }: CalctopsyLogoPro
         width="256"
         height="164"
         rx="22"
-        fill="#FAF8F3"
-        stroke="#161917"
+        fill="#FAF9F5"
+        stroke="#181A1C"
         stroke-width="18"
         stroke-linejoin="round"
       />
@@ -37,7 +37,7 @@ export function CalctopsyLogo({ class: className = 'w-9 h-9' }: CalctopsyLogoPro
         y1="138"
         x2="296"
         y2="138"
-        stroke="#585E58"
+        stroke="#5C6166"
         stroke-width="14"
         stroke-linecap="round"
       />
@@ -47,8 +47,8 @@ export function CalctopsyLogo({ class: className = 'w-9 h-9' }: CalctopsyLogoPro
         width="184"
         height="34"
         rx="10"
-        fill="#FDE047"
-        stroke="#161917"
+        fill="#FEF08A"
+        stroke="#181A1C"
         stroke-width="12"
       />
       <rect
@@ -57,8 +57,8 @@ export function CalctopsyLogo({ class: className = 'w-9 h-9' }: CalctopsyLogoPro
         width="320"
         height="214"
         rx="34"
-        fill="#1B4332"
-        stroke="#161917"
+        fill="#232629"
+        stroke="#181A1C"
         stroke-width="20"
         stroke-linejoin="round"
       />
@@ -68,8 +68,8 @@ export function CalctopsyLogo({ class: className = 'w-9 h-9' }: CalctopsyLogoPro
         width="64"
         height="52"
         rx="14"
-        fill="#E6E0D2"
-        stroke="#161917"
+        fill="#E2DED5"
+        stroke="#181A1C"
         stroke-width="12"
       />
       <rect
@@ -78,8 +78,8 @@ export function CalctopsyLogo({ class: className = 'w-9 h-9' }: CalctopsyLogoPro
         width="64"
         height="52"
         rx="14"
-        fill="#E6E0D2"
-        stroke="#161917"
+        fill="#E2DED5"
+        stroke="#181A1C"
         stroke-width="12"
       />
       <rect
@@ -88,8 +88,8 @@ export function CalctopsyLogo({ class: className = 'w-9 h-9' }: CalctopsyLogoPro
         width="64"
         height="52"
         rx="14"
-        fill="#FDE047"
-        stroke="#161917"
+        fill="#EA580C"
+        stroke="#181A1C"
         stroke-width="12"
       />
       <rect
@@ -98,8 +98,8 @@ export function CalctopsyLogo({ class: className = 'w-9 h-9' }: CalctopsyLogoPro
         width="152"
         height="56"
         rx="14"
-        fill="#FAF8F3"
-        stroke="#161917"
+        fill="#FAF9F5"
+        stroke="#181A1C"
         stroke-width="12"
       />
       <rect
@@ -108,8 +108,8 @@ export function CalctopsyLogo({ class: className = 'w-9 h-9' }: CalctopsyLogoPro
         width="64"
         height="56"
         rx="14"
-        fill="#C2410C"
-        stroke="#161917"
+        fill="#DC2626"
+        stroke="#181A1C"
         stroke-width="12"
       />
     </svg>

@@ -9,12 +9,12 @@ interface SymbolDockProps {
   canSendWalletomy: boolean;
 }
 
-const SYMBOL_KEYS: Array<{ label: string; insert: string }> = [
-  { label: '+', insert: ' + ' },
-  { label: '-', insert: ' - ' },
-  { label: '×', insert: ' * ' },
-  { label: '÷', insert: ' / ' },
-  { label: '%', insert: '%' },
+const SYMBOL_KEYS: Array<{ label: string; insert: string; dark?: boolean }> = [
+  { label: '+', insert: ' + ', dark: true },
+  { label: '-', insert: ' - ', dark: true },
+  { label: '×', insert: ' * ', dark: true },
+  { label: '÷', insert: ' / ', dark: true },
+  { label: '%', insert: '%', dark: true },
   { label: 'k', insert: 'k' },
   { label: 'jt', insert: 'jt' },
   { label: '( )', insert: '()' },
@@ -43,7 +43,11 @@ export function SymbolDock({
             void impactLight();
             onInsert(key.insert);
           }}
-          class="paper-key bg-well hover:bg-surface text-ink mono-num text-xs font-bold px-2.5 min-w-[38px] min-h-[38px] rounded-xl flex items-center justify-center shrink-0"
+          class={
+            key.dark
+              ? 'paper-key bg-graphite text-surface mono-num text-xs font-bold px-2.5 min-w-[38px] min-h-[38px] rounded-xl flex items-center justify-center shrink-0'
+              : 'paper-key bg-well hover:bg-surface text-ink mono-num text-xs font-bold px-2.5 min-w-[38px] min-h-[38px] rounded-xl flex items-center justify-center shrink-0'
+          }
         >
           {key.label}
         </button>
@@ -56,7 +60,7 @@ export function SymbolDock({
           void impactLight();
           onInsertTotalLine();
         }}
-        class="paper-key bg-spruce-soft text-spruce mono-num text-xs font-bold px-3 min-h-[38px] rounded-xl flex items-center justify-center shrink-0"
+        class="paper-key bg-amber text-ink mono-num text-xs font-bold px-3 min-h-[38px] rounded-xl flex items-center justify-center shrink-0"
       >
         {dict.calc.dockTotal}
       </button>
@@ -69,7 +73,7 @@ export function SymbolDock({
           onSendToWalletomy();
         }}
         disabled={!canSendWalletomy}
-        class="paper-key bg-spruce text-surface text-xs font-bold px-3 min-h-[38px] rounded-xl flex items-center gap-1 shrink-0 ml-auto"
+        class="paper-key bg-signal text-surface text-xs font-bold px-3 min-h-[38px] rounded-xl flex items-center gap-1 shrink-0 ml-auto"
       >
         <ArrowRight class="w-3.5 h-3.5" strokeWidth={2.5} />
         <span>{dict.calc.dockWalletomy}</span>

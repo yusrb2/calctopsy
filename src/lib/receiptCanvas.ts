@@ -21,14 +21,14 @@ export async function renderSheetReceiptPng(opts: {
     throw new Error('Canvas 2D context unavailable.');
   }
 
-  // Warm Oat outer frame
-  ctx.fillStyle = '#F3EFE6';
+  // Warm Ivory Calculator Frame
+  ctx.fillStyle = '#EFECE6';
   ctx.fillRect(0, 0, width, height);
 
-  // Cotton Vellum Receipt Card
+  // Crisp Thermal Receipt Paper
   const pad = 28;
-  ctx.fillStyle = '#FAF8F3';
-  ctx.strokeStyle = '#161917';
+  ctx.fillStyle = '#FAF9F5';
+  ctx.strokeStyle = '#181A1C';
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.roundRect(pad, pad, width - pad * 2, height - pad * 2, 18);
@@ -36,11 +36,11 @@ export async function renderSheetReceiptPng(opts: {
   ctx.stroke();
 
   // Header
-  ctx.fillStyle = '#1B4332';
+  ctx.fillStyle = '#EA580C';
   ctx.font = '700 26px "Fredoka", sans-serif';
   ctx.fillText('CALCTOPSY', pad + 26, pad + 52);
 
-  ctx.fillStyle = '#585E58';
+  ctx.fillStyle = '#5C6166';
   ctx.font = '700 14px "Space Mono", monospace';
   const dateLabel = new Date().toLocaleDateString(opts.lang === 'id' ? 'id-ID' : 'en-US', {
     day: '2-digit',
@@ -51,14 +51,14 @@ export async function renderSheetReceiptPng(opts: {
   ctx.fillText(dateLabel, width - pad - 26, pad + 50);
   ctx.textAlign = 'left';
 
-  ctx.fillStyle = '#161917';
+  ctx.fillStyle = '#181A1C';
   ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
   ctx.fillText((opts.title || 'Calctopsy').slice(0, 34), pad + 26, pad + 88);
 
   // Dashed divider
   const drawDashedRule = (y: number) => {
     ctx.save();
-    ctx.strokeStyle = '#BDB5A4';
+    ctx.strokeStyle = '#B8B2A6';
     ctx.lineWidth = 2;
     ctx.setLineDash([7, 6]);
     ctx.beginPath();
@@ -74,7 +74,7 @@ export async function renderSheetReceiptPng(opts: {
   let y = pad + 148;
   for (const row of printableLines) {
     const leftText = row.raw.trim().slice(0, 28);
-    ctx.fillStyle = row.kind === 'header' ? '#1B4332' : '#161917';
+    ctx.fillStyle = row.kind === 'header' ? '#EA580C' : '#181A1C';
     ctx.font =
       row.kind === 'header'
         ? '700 16px "Plus Jakarta Sans", sans-serif'
@@ -84,7 +84,7 @@ export async function renderSheetReceiptPng(opts: {
     if (row.formatted) {
       ctx.textAlign = 'right';
       ctx.font = '700 16px "Space Mono", monospace';
-      ctx.fillStyle = row.kind === 'summary' ? '#1B4332' : '#161917';
+      ctx.fillStyle = row.kind === 'summary' ? '#EA580C' : '#181A1C';
       ctx.fillText(row.formatted, width - pad - 26, y);
       ctx.textAlign = 'left';
     }
@@ -93,17 +93,17 @@ export async function renderSheetReceiptPng(opts: {
 
   drawDashedRule(y + 6);
 
-  // Marigold Total Box
+  // LCD-Amber Total Box
   const totalBoxY = y + 26;
-  ctx.fillStyle = '#FDE047';
-  ctx.strokeStyle = '#161917';
+  ctx.fillStyle = '#FEF08A';
+  ctx.strokeStyle = '#181A1C';
   ctx.lineWidth = 2.5;
   ctx.beginPath();
   ctx.roundRect(pad + 26, totalBoxY, width - pad * 2 - 52, 58, 14);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = '#161917';
+  ctx.fillStyle = '#181A1C';
   ctx.font = '700 14px "Space Mono", monospace';
   ctx.fillText(opts.lang === 'id' ? 'TOTAL' : 'TOTAL', pad + 44, totalBoxY + 34);
 

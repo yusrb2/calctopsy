@@ -85,10 +85,10 @@ export function App() {
   };
 
   return (
-    <div class="min-h-dvh oat-canvas text-ink">
+    <div class="min-h-dvh calc-canvas text-ink">
       {/* Top Tactile Pill Header */}
       <header class="sticky top-0 z-30 pt-[max(0.65rem,env(safe-area-inset-top))] px-3.5 pb-1.5">
-        <div class="max-w-lg mx-auto rounded-full bg-surface border-[1.5px] border-border shadow-[2px_2px_0px_#161917] px-3 py-1.5 flex items-center justify-between gap-2">
+        <div class="max-w-lg mx-auto rounded-full bg-surface border-[1.5px] border-border shadow-[2px_2px_0px_#181A1C] px-3 py-1.5 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <CalctopsyLogo class="w-8 h-8 shrink-0" />
             <div class="min-w-0">
@@ -109,22 +109,7 @@ export function App() {
             >
               {(['id', 'en'] as const).map((code) => {
                 const isSelected = currentLang === code;
-                const handleExportReceipt = async () => {
-    const sheet = activeSheet.value;
-    const blob = await renderSheetReceiptPng({
-      title: sheet.title,
-      lines: evaluatedLines.value,
-      grandTotal: sheetGrandTotal.value.sum,
-      lang: currentLang,
-    });
-    const filename = `calctopsy-receipt-${Date.now()}.png`;
-    const res = await exportBinaryBlob({ filename, blob });
-    showToast(
-      res === 'shared' ? dict.toast.sharedFile(filename) : dict.toast.exportedFile(filename)
-    );
-  };
-
-  return (
+                return (
                   <button
                     key={code}
                     type="button"
@@ -133,7 +118,7 @@ export function App() {
                     class={cn(
                       'paper-btn px-2 py-0.5 min-h-[26px] rounded-full font-mono text-[11px] font-bold uppercase tracking-wider',
                       isSelected
-                        ? 'bg-ink text-surface'
+                        ? 'bg-graphite text-surface'
                         : 'bg-transparent text-ink-muted hover:text-ink'
                     )}
                   >
@@ -151,7 +136,7 @@ export function App() {
               }}
               aria-label={dict.header.tourAria}
               title={dict.header.tourAria}
-              class="paper-key w-8 h-8 rounded-full bg-marigold text-ink flex items-center justify-center shrink-0"
+              class="paper-key w-8 h-8 rounded-full bg-amber text-ink flex items-center justify-center shrink-0"
             >
               <CircleHelp class="w-4 h-4" strokeWidth={2.25} />
             </button>
@@ -162,7 +147,7 @@ export function App() {
       <main class="max-w-lg mx-auto px-3.5 sm:px-4 pt-2 pb-[calc(5.5rem+env(safe-area-inset-bottom))] space-y-4">
         {!isHydrated.value ? (
           <section class="paper-card p-6 text-center space-y-2">
-            <span class="paper-pill text-[11px] bg-spruce-soft text-spruce border border-border">
+            <span class="paper-pill text-[11px] bg-signal-soft text-signal border border-border">
               {dict.loading.badge}
             </span>
             <p class="text-sm font-medium text-ink-muted">{dict.loading.subtitle}</p>

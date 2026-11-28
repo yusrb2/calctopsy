@@ -5,14 +5,15 @@ import zlib from 'node:zlib';
 const ROOT = process.cwd();
 
 const PALETTE = {
-  oat: [243, 239, 230, 255], // #F3EFE6
-  vellum: [250, 248, 243, 255], // #FAF8F3
-  well: [230, 224, 210, 255], // #E6E0D2
-  ink: [22, 25, 23, 255], // #161917
-  graphite: [88, 94, 88, 255], // #585E58
-  spruce: [27, 67, 50, 255], // #1B4332
-  marigold: [253, 224, 71, 255], // #FDE047
-  terracotta: [194, 65, 12, 255], // #C2410C
+  oat: [239, 236, 230, 255], // #EFECE6
+  vellum: [250, 249, 245, 255], // #FAF9F5
+  well: [226, 222, 213, 255], // #E2DED5
+  ink: [24, 26, 28, 255], // #181A1C
+  graphite: [92, 97, 102, 255], // #5C6166
+  spruce: [35, 38, 41, 255], // #232629 (Anodized charcoal body)
+  marigold: [254, 240, 138, 255], // #FEF08A (LCD-amber bar)
+  signal: [234, 88, 12, 255], // #EA580C (Signal Tangerine key)
+  terracotta: [220, 38, 38, 255], // #DC2626 (Stamp red key)
 };
 
 function clamp(v, lo, hi) {
@@ -133,7 +134,7 @@ function renderCalctopsyIcon(size, opts = {}) {
       paintShape(idx, dK2, PALETTE.well, dK2, PALETTE.ink, 12);
 
       const dK3 = sdRoundedBox(u, v, 344, 278, 32, 26, 14);
-      paintShape(idx, dK3, PALETTE.marigold, dK3, PALETTE.ink, 12);
+      paintShape(idx, dK3, PALETTE.signal, dK3, PALETTE.ink, 12);
 
       // Keycaps row 2
       const dK4 = sdRoundedBox(u, v, 212, 356, 76, 28, 14);

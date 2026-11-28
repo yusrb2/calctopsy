@@ -104,7 +104,7 @@ export function SplitBillDesk() {
       <section class="paper-card p-4 space-y-3.5">
         <div class="flex items-start justify-between gap-2">
           <div>
-            <span class="paper-pill text-[10px] bg-spruce-soft text-spruce border border-border">
+            <span class="paper-pill text-[10px] bg-signal-soft text-signal border border-border">
               {dict.split.badge}
             </span>
             <h2 class="font-display text-base sm:text-lg font-bold text-ink mt-1.5">
@@ -166,7 +166,7 @@ export function SplitBillDesk() {
                       }));
                     }}
                     aria-label={`Remove ${person.name}`}
-                    class="w-5 h-5 rounded-full bg-surface text-ink-muted hover:text-terracotta flex items-center justify-center cursor-pointer"
+                    class="w-5 h-5 rounded-full bg-surface text-ink-muted hover:text-stamp-red flex items-center justify-center cursor-pointer"
                   >
                     ×
                   </button>
@@ -185,7 +185,7 @@ export function SplitBillDesk() {
             />
             <button
               type="submit"
-              class="paper-key bg-spruce text-surface text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1 shrink-0"
+              class="paper-key bg-graphite text-surface text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1 shrink-0"
             >
               <UserPlus class="w-3.5 h-3.5" strokeWidth={2.25} />
               <span>{dict.split.addFriendBtn}</span>
@@ -215,7 +215,7 @@ export function SplitBillDesk() {
           />
           <button
             type="submit"
-            class="col-span-2 paper-key bg-marigold text-ink text-xs font-bold rounded-xl flex items-center justify-center"
+            class="col-span-2 paper-key bg-signal text-surface text-xs font-bold rounded-xl flex items-center justify-center"
             aria-label={dict.split.addItemBtn}
           >
             <Plus class="w-4 h-4" strokeWidth={2.5} />
@@ -246,7 +246,7 @@ export function SplitBillDesk() {
                           }));
                         }}
                         aria-label={`Delete ${item.name}`}
-                        class="text-ink-muted hover:text-terracotta cursor-pointer"
+                        class="text-ink-muted hover:text-stamp-red cursor-pointer"
                       >
                         <Trash2 class="w-3.5 h-3.5" strokeWidth={2} />
                       </button>
@@ -259,7 +259,7 @@ export function SplitBillDesk() {
                       onClick={() => setItemEveryone(item.id)}
                       class={cn(
                         'paper-key px-2.5 py-1 rounded-lg text-[11px] font-bold',
-                        isEveryone ? 'bg-spruce text-surface' : 'bg-surface text-ink-muted'
+                        isEveryone ? 'bg-graphite text-surface' : 'bg-surface text-ink-muted'
                       )}
                     >
                       {dict.split.everyoneLabel}
@@ -274,7 +274,7 @@ export function SplitBillDesk() {
                           onClick={() => toggleItemAssignee(item.id, person.id)}
                           class={cn(
                             'paper-key px-2.5 py-1 rounded-lg text-[11px] font-bold',
-                            active ? 'bg-marigold text-ink' : 'bg-surface text-ink-muted'
+                            active ? 'bg-amber text-ink' : 'bg-surface text-ink-muted'
                           )}
                         >
                           {person.name}
@@ -356,7 +356,7 @@ export function SplitBillDesk() {
                     discountAmount: Math.max(0, Number((e.target as HTMLInputElement).value) || 0),
                   }))
                 }
-                class="w-full bg-well/55 border-[1.5px] border-border rounded-xl px-2.5 py-1.5 mono-num text-xs font-bold text-terracotta"
+                class="w-full bg-well/55 border-[1.5px] border-border rounded-xl px-2.5 py-1.5 mono-num text-xs font-bold text-stamp-red"
               />
             </label>
           </div>
@@ -367,7 +367,7 @@ export function SplitBillDesk() {
       <section data-tour="split-summary" class="paper-card p-4 space-y-3">
         <div class="flex items-start justify-between gap-2">
           <div>
-            <span class="paper-pill text-[10px] bg-marigold text-ink border border-border">
+            <span class="paper-pill text-[10px] bg-amber text-ink border border-border">
               {dict.split.summaryBadge}
             </span>
             <h3 class="font-display text-base font-bold text-ink mt-1.5">
@@ -392,7 +392,7 @@ export function SplitBillDesk() {
             >
               <div class="min-w-0">
                 <div class="text-sm font-bold text-ink truncate">{p.name}</div>
-                <div class="mono-num text-xs font-bold text-spruce">
+                <div class="mono-num text-xs font-bold text-signal">
                   {formatIdr(p.total, currentLang)}
                 </div>
               </div>
@@ -412,8 +412,8 @@ export function SplitBillDesk() {
                   class={cn(
                     'paper-key px-2.5 py-1.5 rounded-xl mono-num text-[11px] font-bold',
                     p.paid
-                      ? 'bg-spruce text-surface'
-                      : 'bg-terracotta-soft text-terracotta'
+                      ? 'bg-graphite text-surface'
+                      : 'bg-stamp-red-soft text-stamp-red'
                   )}
                 >
                   {p.paid ? dict.split.paidStamp : dict.split.unpaidStamp}
@@ -432,7 +432,7 @@ export function SplitBillDesk() {
                   }}
                   disabled={p.total <= 0}
                   title={dict.split.sendWalletomyShort}
-                  class="paper-key bg-marigold text-ink px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1"
+                  class="paper-key bg-amber text-ink px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1"
                 >
                   <ArrowRight class="w-3 h-3" strokeWidth={2.5} />
                   <span>{dict.split.sendWalletomyShort}</span>
@@ -446,7 +446,7 @@ export function SplitBillDesk() {
           type="button"
           onClick={() => void handleCopyWhatsApp()}
           disabled={result.grandTotal <= 0}
-          class="paper-key w-full bg-spruce text-surface text-xs font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2"
+          class="paper-key w-full bg-signal text-surface text-xs font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2"
         >
           <Copy class="w-4 h-4" strokeWidth={2.25} />
           <span>{dict.split.copyWaBtn}</span>

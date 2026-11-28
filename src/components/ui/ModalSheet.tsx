@@ -18,7 +18,7 @@ export function ModalSheet({
   onClose,
   title,
   badge,
-  badgeClass = 'bg-spruce-soft text-spruce',
+  badgeClass = 'bg-signal-soft text-signal',
   children,
   maxWidthClass = 'max-w-md',
 }: ModalSheetProps) {
@@ -45,7 +45,7 @@ export function ModalSheet({
     >
       <div
         class={cn(
-          'w-full bg-surface border-[1.5px] border-border shadow-[3px_3px_0px_#161917] rounded-t-[26px] sm:rounded-[24px] p-4 sm:p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-3.5 max-h-[88dvh] overflow-y-auto',
+          'w-full bg-surface border-[1.5px] border-border shadow-[3px_3px_0px_#181A1C] rounded-t-[26px] sm:rounded-[24px] p-4 sm:p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-3.5 max-h-[88dvh] overflow-y-auto',
           maxWidthClass
         )}
       >

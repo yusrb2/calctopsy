@@ -94,8 +94,8 @@ export async function generateQrDataUrl(text: string): Promise<string> {
     margin: 2,
     errorCorrectionLevel: 'M',
     color: {
-      dark: '#161917',
-      light: '#FAF8F3',
+      dark: '#181A1C',
+      light: '#FAF9F5',
     },
   });
 }

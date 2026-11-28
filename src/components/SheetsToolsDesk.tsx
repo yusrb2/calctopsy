@@ -189,7 +189,7 @@ export function SheetsToolsDesk() {
       <section class="paper-card p-4 space-y-3">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div>
-            <span class="paper-pill text-[10px] bg-marigold text-ink border border-border">
+            <span class="paper-pill text-[10px] bg-amber text-ink border border-border">
               {dict.sheets.sheetsBadge}
             </span>
             <h2 class="font-display text-base font-bold text-ink mt-1.5">
@@ -206,7 +206,7 @@ export function SheetsToolsDesk() {
                 showToast(dict.toast.sheetAdded);
               });
             }}
-            class="paper-key bg-spruce text-surface text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5"
+            class="paper-key bg-signal text-surface text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5"
           >
             <FilePlus2 class="w-3.5 h-3.5" strokeWidth={2.25} />
             <span>{dict.sheets.newSheetBtn}</span>
@@ -223,7 +223,7 @@ export function SheetsToolsDesk() {
                 key={item.id}
                 class={cn(
                   'paper-well p-3 flex items-center justify-between gap-2',
-                  isActive ? 'bg-spruce-soft' : 'bg-canvas'
+                  isActive ? 'bg-signal-soft' : 'bg-canvas'
                 )}
               >
                 <button
@@ -240,7 +240,7 @@ export function SheetsToolsDesk() {
                       {item.title.trim() || dict.sheets.untitled}
                     </span>
                     {isActive && (
-                      <span class="paper-pill text-[9px] bg-marigold text-ink border border-border">
+                      <span class="paper-pill text-[9px] bg-amber text-ink border border-border">
                         {dict.sheets.activeBadge}
                       </span>
                     )}
@@ -268,7 +268,7 @@ export function SheetsToolsDesk() {
                             setConfirmDeleteId(null);
                             void removeSheet(item.id);
                           }}
-                          class="paper-key bg-terracotta text-surface text-[11px] font-bold px-2.5 py-1 rounded-lg"
+                          class="paper-key bg-stamp-red text-surface text-[11px] font-bold px-2.5 py-1 rounded-lg"
                         >
                           {dict.sheets.confirmDeleteBtn}
                         </button>
@@ -281,7 +281,7 @@ export function SheetsToolsDesk() {
                           setConfirmDeleteId(item.id);
                         }}
                         aria-label={dict.sheets.deleteBtn}
-                        class="paper-key bg-surface text-ink-muted hover:text-terracotta p-2 rounded-xl"
+                        class="paper-key bg-surface text-ink-muted hover:text-stamp-red p-2 rounded-xl"
                       >
                         <Trash2 class="w-3.5 h-3.5" strokeWidth={2} />
                       </button>
@@ -297,7 +297,7 @@ export function SheetsToolsDesk() {
       {/* 3 Starter Examples */}
       <section class="paper-card p-4 space-y-3">
         <div>
-          <span class="paper-pill text-[10px] bg-spruce-soft text-spruce border border-border">
+          <span class="paper-pill text-[10px] bg-signal-soft text-signal border border-border">
             {dict.sheets.templatesBadge}
           </span>
           <h2 class="font-display text-base font-bold text-ink mt-1.5">
@@ -321,7 +321,7 @@ export function SheetsToolsDesk() {
                 <div class="text-xs font-bold text-ink">{tpl.title[currentLang]}</div>
                 <div class="text-[11px] text-ink-muted truncate">{tpl.subtitle[currentLang]}</div>
               </div>
-              <span class="paper-pill text-[10px] bg-marigold text-ink border border-border shrink-0">
+              <span class="paper-pill text-[10px] bg-amber text-ink border border-border shrink-0">
                 + {dict.tabs.calc}
               </span>
             </button>
@@ -385,7 +385,7 @@ export function SheetsToolsDesk() {
       {/* Settings, Receipt, QR Sync & JSON Backup */}
       <section class="paper-card p-4 space-y-3">
         <div>
-          <span class="paper-pill text-[10px] bg-marigold text-ink border border-border">
+          <span class="paper-pill text-[10px] bg-amber text-ink border border-border">
             {dict.sheets.toolsBadge}
           </span>
           <h2 class="font-display text-base font-bold text-ink mt-1.5">
@@ -396,7 +396,7 @@ export function SheetsToolsDesk() {
         {/* Replay Tutorial */}
         <div class="paper-well px-3 py-2.5 bg-canvas flex items-center justify-between gap-3">
           <div class="flex items-center gap-2.5 min-w-0">
-            <CircleHelp class="w-4 h-4 text-spruce shrink-0" strokeWidth={2.25} />
+            <CircleHelp class="w-4 h-4 text-signal shrink-0" strokeWidth={2.25} />
             <div class="min-w-0">
               <div class="text-xs font-bold text-ink">{dict.sheets.replayTourTitle}</div>
               <div class="text-[11px] text-ink-muted">{dict.sheets.replayTourSub}</div>
@@ -408,7 +408,7 @@ export function SheetsToolsDesk() {
               void impactLight();
               openTour(0);
             }}
-            class="paper-key bg-marigold text-ink px-3 py-1.5 rounded-xl text-xs font-bold shrink-0"
+            class="paper-key bg-amber text-ink px-3 py-1.5 rounded-xl text-xs font-bold shrink-0"
           >
             {dict.sheets.replayTourBtn}
           </button>
@@ -430,7 +430,7 @@ export function SheetsToolsDesk() {
             }}
             class={cn(
               'paper-key px-3 py-1 rounded-xl mono-num text-xs font-bold shrink-0',
-              s.hapticsEnabled ? 'bg-spruce text-surface' : 'bg-surface text-ink-muted'
+              s.hapticsEnabled ? 'bg-graphite text-surface' : 'bg-surface text-ink-muted'
             )}
           >
             {s.hapticsEnabled ? dict.sheets.on : dict.sheets.off}
@@ -442,7 +442,7 @@ export function SheetsToolsDesk() {
           <button
             type="button"
             onClick={() => void handleExportReceipt()}
-            class="paper-key bg-spruce text-surface py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5"
+            class="paper-key bg-signal text-surface py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5"
           >
             <Receipt class="w-4 h-4" strokeWidth={2.25} />
             <span>{dict.sheets.receiptTitle}</span>
@@ -478,7 +478,7 @@ export function SheetsToolsDesk() {
         </div>
 
         {restoreErr && (
-          <div class="bg-terracotta-soft border-[1.5px] border-border rounded-xl px-3 py-2 text-xs font-bold text-terracotta">
+          <div class="bg-stamp-red-soft border-[1.5px] border-border rounded-xl px-3 py-2 text-xs font-bold text-stamp-red">
             {restoreErr}
           </div>
         )}
@@ -520,7 +520,7 @@ export function SheetsToolsDesk() {
                   setQrErr(null);
                   setQrModalOpen(true);
                 }}
-                class="paper-key bg-marigold text-ink text-xs font-bold px-3 py-1.5 rounded-xl"
+                class="paper-key bg-amber text-ink text-xs font-bold px-3 py-1.5 rounded-xl"
               >
                 {dict.sheets.qrImportBtn}
               </button>
@@ -535,7 +535,7 @@ export function SheetsToolsDesk() {
             <button
               type="button"
               onClick={() => setConfirmFresh(true)}
-              class="paper-key bg-terracotta-soft text-terracotta px-3 py-1.5 rounded-xl text-[11px] font-bold"
+              class="paper-key bg-stamp-red-soft text-stamp-red px-3 py-1.5 rounded-xl text-[11px] font-bold"
             >
               {dict.sheets.freshBtn}
             </button>
@@ -555,7 +555,7 @@ export function SheetsToolsDesk() {
                   setConfirmFresh(false);
                   void resetEverythingBlank();
                 }}
-                class="paper-key bg-terracotta text-surface px-3 py-1 rounded-xl text-[11px] font-bold"
+                class="paper-key bg-stamp-red text-surface px-3 py-1 rounded-xl text-[11px] font-bold"
               >
                 {dict.sheets.confirmFreshBtn}
               </button>
@@ -567,7 +567,7 @@ export function SheetsToolsDesk() {
       {/* Sibling Apps */}
       <section class="paper-card p-4 space-y-3">
         <div>
-          <span class="paper-pill text-[10px] bg-spruce-soft text-spruce border border-border">
+          <span class="paper-pill text-[10px] bg-signal-soft text-signal border border-border">
             {dict.sheets.siblingsBadge}
           </span>
           <h2 class="font-display text-base font-bold text-ink mt-1.5">
@@ -589,7 +589,7 @@ export function SheetsToolsDesk() {
                 <div class="text-xs font-bold text-ink">{app.name}</div>
                 <div class="text-[11px] text-ink-muted truncate">{app.desc[currentLang]}</div>
               </div>
-              <ExternalLink class="w-3.5 h-3.5 text-spruce shrink-0" strokeWidth={2.25} />
+              <ExternalLink class="w-3.5 h-3.5 text-signal shrink-0" strokeWidth={2.25} />
             </a>
           ))}
         </div>
@@ -600,7 +600,7 @@ export function SheetsToolsDesk() {
         open={qrModalOpen}
         onClose={() => setQrModalOpen(false)}
         badge="CTPY1"
-        badgeClass="bg-marigold text-ink"
+        badgeClass="bg-amber text-ink"
         title={dict.sheets.qrModalTitle}
       >
         <p class="text-xs text-ink-muted">{dict.sheets.qrModalHint}</p>
@@ -612,7 +612,7 @@ export function SheetsToolsDesk() {
           class="w-full bg-well/55 border-[1.5px] border-border rounded-2xl p-3 mono-num text-xs text-ink focus:outline-none focus:bg-surface"
         />
         {qrErr && (
-          <div class="bg-terracotta-soft border-[1.5px] border-border rounded-xl px-3 py-2 text-xs font-bold text-terracotta">
+          <div class="bg-stamp-red-soft border-[1.5px] border-border rounded-xl px-3 py-2 text-xs font-bold text-stamp-red">
             {qrErr}
           </div>
         )}
@@ -620,7 +620,7 @@ export function SheetsToolsDesk() {
           <button
             type="button"
             onClick={() => void handleImportQrCode()}
-            class="paper-key bg-spruce text-surface px-4 py-2 rounded-xl text-xs font-bold"
+            class="paper-key bg-signal text-surface px-4 py-2 rounded-xl text-xs font-bold"
           >
             {dict.sheets.qrApplyBtn}
           </button>

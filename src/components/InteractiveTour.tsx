@@ -233,16 +233,16 @@ export function InteractiveTour() {
       {/* Click-blocker layer */}
       <div class="fixed inset-0" onClick={() => handleClose(false)} />
 
-      {/* GSAP-animated Archival Marigold Spotlight Frame + Dark Ink Scrim */}
+      {/* GSAP-animated Signal Tangerine Spotlight Frame + Dark Ink Scrim */}
       <div
         ref={spotlightRef}
-        class="fixed rounded-[22px] border-[3px] border-marigold pointer-events-none"
+        class="fixed rounded-[22px] border-[3px] border-signal pointer-events-none"
         style={{
           top: `${rect.top}px`,
           left: `${rect.left}px`,
           width: `${rect.width}px`,
           height: `${rect.height}px`,
-          boxShadow: '0 0 0 9999px rgba(22, 25, 23, 0.62)',
+          boxShadow: '0 0 0 9999px rgba(24, 26, 28, 0.62)',
         }}
       />
 
@@ -257,7 +257,7 @@ export function InteractiveTour() {
         }}
       >
         <div class="flex items-center justify-between gap-2">
-          <span class="paper-pill text-[10px] bg-marigold text-ink border border-border">
+          <span class="paper-pill text-[10px] bg-amber text-ink border border-border">
             {dict.tour.stepOf(stepIdx + 1, totalSteps)}
           </span>
 
@@ -275,7 +275,7 @@ export function InteractiveTour() {
         </div>
 
         <div class="space-y-1">
-          <div class="mono-num text-[10px] font-bold uppercase tracking-wider text-spruce">
+          <div class="mono-num text-[10px] font-bold uppercase tracking-wider text-signal">
             {copy.badge}
           </div>
           <h3 class="font-display text-base font-bold text-ink leading-snug">{copy.title}</h3>
@@ -292,7 +292,7 @@ export function InteractiveTour() {
                 <span class="text-xs font-medium text-ink truncate">
                   {step1Added ? dict.tour.step1SampleB : dict.tour.step1SampleA}
                 </span>
-                <span ref={pillPopRef} class="marigold-pill px-2.5 py-0.5 text-xs shrink-0">
+                <span ref={pillPopRef} class="amber-pill px-2.5 py-0.5 text-xs shrink-0">
                   {formatNumber(step1Total, currentLang)}
                 </span>
               </div>
@@ -306,7 +306,7 @@ export function InteractiveTour() {
                   }}
                   class={cn(
                     'paper-key px-2.5 py-1.5 rounded-xl text-[11px] font-bold',
-                    step1Added ? 'bg-spruce text-surface' : 'bg-surface text-ink'
+                    step1Added ? 'bg-graphite text-surface' : 'bg-surface text-ink'
                   )}
                 >
                   {dict.tour.step1BtnAdd}
@@ -321,7 +321,7 @@ export function InteractiveTour() {
                     void updateActiveSheet({ content: sampleLine });
                     showToast(dict.toast.saved);
                   }}
-                  class="paper-key px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-spruce-soft text-spruce"
+                  class="paper-key px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-signal-soft text-signal"
                 >
                   {dict.tour.step1BtnUse}
                 </button>
@@ -347,10 +347,10 @@ export function InteractiveTour() {
                   </div>
                 )}
                 <div class="flex items-center justify-between gap-2 pt-1 border-t border-dashed border-perforation">
-                  <span class="mono-num text-[11px] font-bold uppercase text-spruce">
+                  <span class="mono-num text-[11px] font-bold uppercase text-signal">
                     {step2Totaled ? 'total' : 'hasil'}
                   </span>
-                  <span ref={pillPopRef} class="marigold-pill px-2.5 py-0.5 text-xs">
+                  <span ref={pillPopRef} class="amber-pill px-2.5 py-0.5 text-xs">
                     {formatNumber(step2Value, currentLang)}
                   </span>
                 </div>
@@ -365,7 +365,7 @@ export function InteractiveTour() {
                   }}
                   class={cn(
                     'paper-key px-2.5 py-1.5 rounded-xl text-[11px] font-bold',
-                    step2Discounted ? 'bg-spruce text-surface' : 'bg-surface text-ink'
+                    step2Discounted ? 'bg-graphite text-surface' : 'bg-surface text-ink'
                   )}
                 >
                   {dict.tour.step2BtnDiscount}
@@ -379,7 +379,7 @@ export function InteractiveTour() {
                   }}
                   class={cn(
                     'paper-key px-2.5 py-1.5 rounded-xl text-[11px] font-bold',
-                    step2Totaled ? 'bg-marigold text-ink' : 'bg-surface text-ink'
+                    step2Totaled ? 'bg-amber text-ink' : 'bg-surface text-ink'
                   )}
                 >
                   {dict.tour.step2BtnTotal}
@@ -393,22 +393,22 @@ export function InteractiveTour() {
               <div class="bg-surface border-[1.5px] border-border rounded-xl px-2.5 py-2 space-y-1.5">
                 <div class="flex items-center justify-between text-xs">
                   <span class="font-bold text-ink">{dict.tour.step3FriendA}</span>
-                  <span class="paper-pill text-[9px] bg-spruce-soft text-spruce border border-border">
+                  <span class="paper-pill text-[9px] bg-graphite text-surface border border-border">
                     {dict.split.paidStamp}
                   </span>
                 </div>
                 <div class="flex items-center justify-between text-xs">
                   <span class="font-bold text-ink">{dict.tour.step3FriendB}</span>
                   <div class="flex items-center gap-1.5">
-                    <span ref={pillPopRef} class="marigold-pill px-2 py-0.5 text-[11px]">
+                    <span ref={pillPopRef} class="amber-pill px-2 py-0.5 text-[11px]">
                       {formatIdr(step3Each, currentLang)}
                     </span>
                     <span
                       class={cn(
                         'paper-pill text-[9px] border border-border',
                         step3Paid
-                          ? 'bg-spruce text-surface'
-                          : 'bg-terracotta-soft text-terracotta'
+                          ? 'bg-graphite text-surface'
+                          : 'bg-stamp-red-soft text-stamp-red'
                       )}
                     >
                       {step3Paid ? dict.split.paidStamp : dict.split.unpaidStamp}
@@ -426,7 +426,7 @@ export function InteractiveTour() {
                   }}
                   class={cn(
                     'paper-key px-2.5 py-1.5 rounded-xl text-[11px] font-bold',
-                    step3TaxOn ? 'bg-spruce text-surface' : 'bg-surface text-ink'
+                    step3TaxOn ? 'bg-graphite text-surface' : 'bg-surface text-ink'
                   )}
                 >
                   {dict.tour.step3BtnTax}
@@ -440,7 +440,7 @@ export function InteractiveTour() {
                   }}
                   class={cn(
                     'paper-key px-2.5 py-1.5 rounded-xl text-[11px] font-bold',
-                    step3Paid ? 'bg-marigold text-ink' : 'bg-surface text-ink'
+                    step3Paid ? 'bg-amber text-ink' : 'bg-surface text-ink'
                   )}
                 >
                   {dict.tour.step3BtnPaid}
@@ -455,7 +455,7 @@ export function InteractiveTour() {
                 <div class="text-xs font-bold text-ink truncate">{dict.tour.step4PreviewNote}</div>
                 <div class="text-[10px] font-medium text-ink-muted">{dict.tour.step4CtaHint}</div>
               </div>
-              <span ref={pillPopRef} class="marigold-pill px-2.5 py-1 text-xs shrink-0">
+              <span ref={pillPopRef} class="amber-pill px-2.5 py-1 text-xs shrink-0">
                 {formatIdr(35000, currentLang)} → Walletomy
               </span>
             </div>
@@ -474,8 +474,8 @@ export function InteractiveTour() {
                   tourStep.value = idx;
                 }}
                 class={cn(
-                  'h-2 rounded-full transition-all duration-200 cursor-pointer border border-border',
-                  idx === stepIdx ? 'w-5 bg-marigold' : 'w-2 bg-well hover:bg-ink-muted'
+                  'h-2 rounded-full transition-all duration-150 cursor-pointer border border-border',
+                  idx === stepIdx ? 'w-5 bg-signal' : 'w-2 bg-well hover:bg-ink-muted'
                 )}
                 aria-label={`Step ${idx + 1}`}
               />
@@ -509,7 +509,7 @@ export function InteractiveTour() {
               }}
               class={cn(
                 'paper-key px-3.5 py-1.5 min-h-[34px] rounded-xl text-xs font-bold flex items-center gap-1',
-                isLast ? 'bg-marigold text-ink' : 'bg-spruce text-surface'
+                isLast ? 'bg-amber text-ink' : 'bg-signal text-surface'
               )}
             >
               <span>{isLast ? dict.tour.finish : dict.tour.next}</span>

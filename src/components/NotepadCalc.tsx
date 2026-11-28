@@ -171,7 +171,7 @@ export function NotepadCalc({ onExportReceipt }: NotepadCalcProps) {
                 commitLines(next);
                 focusRow(next.length - 1, 0);
               }}
-              class="paper-key bg-spruce-soft text-spruce text-xs font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1"
+              class="paper-key bg-signal-soft text-signal text-xs font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1"
             >
               <Plus class="w-3.5 h-3.5" strokeWidth={2.5} />
               <span>{dict.calc.newLineBtn}</span>
@@ -184,7 +184,7 @@ export function NotepadCalc({ onExportReceipt }: NotepadCalcProps) {
                   void impactLight();
                   setConfirmClear(true);
                 }}
-                class="paper-key bg-well text-ink-muted hover:text-terracotta text-xs font-bold px-2.5 py-1.5 rounded-xl"
+                class="paper-key bg-well text-ink-muted hover:text-stamp-red text-xs font-bold px-2.5 py-1.5 rounded-xl"
               >
                 {dict.calc.clearSheetBtn}
               </button>
@@ -206,7 +206,7 @@ export function NotepadCalc({ onExportReceipt }: NotepadCalcProps) {
                     focusRow(0, 0);
                     showToast(dict.toast.cleared);
                   }}
-                  class="paper-key bg-terracotta text-surface text-[11px] font-bold px-2.5 py-1.5 rounded-xl"
+                  class="paper-key bg-stamp-red text-surface text-[11px] font-bold px-2.5 py-1.5 rounded-xl"
                 >
                   {dict.calc.confirmClearBtn}
                 </button>
@@ -245,9 +245,9 @@ export function NotepadCalc({ onExportReceipt }: NotepadCalcProps) {
                     class={cn(
                       'min-w-0 flex-1 bg-transparent focus:outline-none text-sm sm:text-[15px] placeholder:text-ink-muted/50',
                       isHeader
-                        ? 'font-display font-bold text-spruce'
+                        ? 'font-display font-bold text-signal'
                         : isSummary
-                          ? 'font-mono font-bold text-spruce uppercase tracking-wide text-xs'
+                          ? 'font-mono font-bold text-signal uppercase tracking-wide text-xs'
                           : 'font-medium text-ink'
                     )}
                   />
@@ -273,8 +273,8 @@ export function NotepadCalc({ onExportReceipt }: NotepadCalcProps) {
                       class={cn(
                         'shrink-0 px-2.5 py-1 rounded-full mono-num text-xs sm:text-[13px] font-bold flex items-center gap-1 cursor-pointer transition-transform',
                         isSummary
-                          ? 'bg-spruce text-surface border-[1.5px] border-border shadow-[2px_2px_0px_#161917] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none'
-                          : 'marigold-pill'
+                          ? 'bg-signal text-surface border-[1.5px] border-border shadow-[2px_2px_0px_#181A1C] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none'
+                          : 'amber-pill'
                       )}
                     >
                       <span>{row.formatted}</span>
@@ -291,7 +291,7 @@ export function NotepadCalc({ onExportReceipt }: NotepadCalcProps) {
                         commitLines(next.length > 0 ? next : ['']);
                       }}
                       aria-label={dict.calc.removeLineAria}
-                      class="p-1 text-ink-muted/60 hover:text-terracotta rounded-lg shrink-0 cursor-pointer"
+                      class="p-1 text-ink-muted/60 hover:text-stamp-red rounded-lg shrink-0 cursor-pointer"
                     >
                       <Trash2 class="w-3.5 h-3.5" strokeWidth={2} />
                     </button>
@@ -299,7 +299,7 @@ export function NotepadCalc({ onExportReceipt }: NotepadCalcProps) {
                 </div>
 
                 {row.hint && (
-                  <div class="pl-7 pt-0.5 text-[11px] font-semibold text-spruce-mid">
+                  <div class="pl-7 pt-0.5 text-[11px] font-semibold text-signal">
                     {row.hint}
                   </div>
                 )}
@@ -354,7 +354,7 @@ export function NotepadCalc({ onExportReceipt }: NotepadCalcProps) {
               type="button"
               onClick={() => openBridgeForAmount(grand.sum, sheet.title)}
               disabled={grand.sum <= 0}
-              class="paper-key flex-1 bg-spruce text-surface text-xs font-bold px-3.5 py-2.5 rounded-xl flex items-center justify-center gap-1.5"
+              class="paper-key flex-1 bg-signal text-surface text-xs font-bold px-3.5 py-2.5 rounded-xl flex items-center justify-center gap-1.5"
             >
               <span>{dict.calc.sendWalletomyBtn}</span>
               <ArrowRight class="w-4 h-4" strokeWidth={2.5} />
