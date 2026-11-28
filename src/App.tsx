@@ -1,17 +1,26 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { CircleHelp } from 'lucide-preact';
+import { BridgeModal } from './components/BridgeModal';
 import { CalctopsyLogo } from './components/CalctopsyLogo';
 import { hasCompletedTour, InteractiveTour, openTour } from './components/InteractiveTour';
 import { NotepadCalc } from './components/NotepadCalc';
+import { SheetsToolsDesk } from './components/SheetsToolsDesk';
+import { SplitBillDesk } from './components/SplitBillDesk';
 import { TabNav } from './components/TabNav';
 import { ToastBar } from './components/ToastBar';
 import { cn } from './lib/cn';
 import { impactLight } from './lib/haptics';
 import { getDict, lang, setLang } from './lib/i18n';
+import { exportBinaryBlob } from './lib/qrSync';
+import { renderSheetReceiptPng } from './lib/receiptCanvas';
 import {
+  activeSheet,
   activeTab,
+  evaluatedLines,
   initStore,
   isHydrated,
+  sheetGrandTotal,
+  showToast,
   updateSettings,
 } from './store/calctopsyStore';
 
@@ -30,7 +39,22 @@ export function App() {
       const timer = window.setTimeout(() => {
         openTour(0);
       }, 280);
-      return () => window.clearTimeout(timer);
+      const handleExportReceipt = async () => {
+    const sheet = activeSheet.value;
+    const blob = await renderSheetReceiptPng({
+      title: sheet.title,
+      lines: evaluatedLines.value,
+      grandTotal: sheetGrandTotal.value.sum,
+      lang: currentLang,
+    });
+    const filename = `calctopsy-receipt-${Date.now()}.png`;
+    const res = await exportBinaryBlob({ filename, blob });
+    showToast(
+      res === 'shared' ? dict.toast.sharedFile(filename) : dict.toast.exportedFile(filename)
+    );
+  };
+
+  return () => window.clearTimeout(timer);
     }
   }, [hydrated]);
 
@@ -43,6 +67,21 @@ export function App() {
     void impactLight();
     setLang(next);
     void updateSettings({ language: next });
+  };
+
+  const handleExportReceipt = async () => {
+    const sheet = activeSheet.value;
+    const blob = await renderSheetReceiptPng({
+      title: sheet.title,
+      lines: evaluatedLines.value,
+      grandTotal: sheetGrandTotal.value.sum,
+      lang: currentLang,
+    });
+    const filename = `calctopsy-receipt-${Date.now()}.png`;
+    const res = await exportBinaryBlob({ filename, blob });
+    showToast(
+      res === 'shared' ? dict.toast.sharedFile(filename) : dict.toast.exportedFile(filename)
+    );
   };
 
   return (
@@ -70,7 +109,22 @@ export function App() {
             >
               {(['id', 'en'] as const).map((code) => {
                 const isSelected = currentLang === code;
-                return (
+                const handleExportReceipt = async () => {
+    const sheet = activeSheet.value;
+    const blob = await renderSheetReceiptPng({
+      title: sheet.title,
+      lines: evaluatedLines.value,
+      grandTotal: sheetGrandTotal.value.sum,
+      lang: currentLang,
+    });
+    const filename = `calctopsy-receipt-${Date.now()}.png`;
+    const res = await exportBinaryBlob({ filename, blob });
+    showToast(
+      res === 'shared' ? dict.toast.sharedFile(filename) : dict.toast.exportedFile(filename)
+    );
+  };
+
+  return (
                   <button
                     key={code}
                     type="button"
@@ -115,24 +169,11 @@ export function App() {
           </section>
         ) : (
           <>
-            {currentTab === 'calc' && <NotepadCalc />}
-            {currentTab === 'split' && (
-              <section data-tour="split-summary" class="paper-card p-5 space-y-2">
-                <span class="paper-pill text-[10px] bg-spruce-soft text-spruce border border-border">
-                  {dict.split.badge}
-                </span>
-                <h2 class="font-display text-base font-bold text-ink">{dict.split.title}</h2>
-                <p class="text-xs text-ink-muted">{dict.split.subtitle}</p>
-              </section>
+            {currentTab === 'calc' && (
+              <NotepadCalc onExportReceipt={() => void handleExportReceipt()} />
             )}
-            {currentTab === 'sheets' && (
-              <section class="paper-card p-5 space-y-2">
-                <span class="paper-pill text-[10px] bg-well text-ink border border-border">
-                  {dict.sheets.sheetsBadge}
-                </span>
-                <h2 class="font-display text-base font-bold text-ink">{dict.sheets.sheetsTitle}</h2>
-              </section>
-            )}
+            {currentTab === 'split' && <SplitBillDesk />}
+            {currentTab === 'sheets' && <SheetsToolsDesk />}
           </>
         )}
       </main>
@@ -147,6 +188,7 @@ export function App() {
       />
 
       <InteractiveTour />
+      <BridgeModal />
     </div>
   );
 }
