@@ -20,7 +20,7 @@ export default defineConfig({
         name: 'Calctopsy',
         short_name: 'Calctopsy',
         description:
-          'Calctopsy v1.0.0 — Ngetik santai kayak catatan, angkanya beres sendiri. Kalkulator notepad & patungan offline.',
+          'Calctopsy v1.0.1 — Ngetik santai kayak catatan, angkanya beres sendiri. Kalkulator notepad & patungan offline.',
         theme_color: '#EFECE6',
         background_color: '#EFECE6',
         display: 'standalone',

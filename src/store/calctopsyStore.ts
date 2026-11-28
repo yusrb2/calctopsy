@@ -51,6 +51,66 @@ export const bridgeTarget = signal<BridgeDraftTarget | null>(null);
 
 let toastTimer: number | null = null;
 
+// Coalesced non-blocking IndexedDB write queue so typing stays 60-120fps
+const pendingWrites = new Map<string, () => Promise<void>>();
+let idleTimerId: number | null = null;
+let usesRic = false;
+
+export async function flushPendingWrites(): Promise<void> {
+  if (idleTimerId !== null && typeof window !== 'undefined') {
+    if (usesRic && typeof window.cancelIdleCallback === 'function') {
+      window.cancelIdleCallback(idleTimerId);
+    } else {
+      window.clearTimeout(idleTimerId);
+    }
+    idleTimerId = null;
+  }
+  if (pendingWrites.size === 0) return;
+  const tasks = Array.from(pendingWrites.values());
+  pendingWrites.clear();
+  for (const task of tasks) {
+    try {
+      await task();
+    } catch {
+      // Ignore transient storage write errors
+    }
+  }
+}
+
+function scheduleIdleWrite(key: string, task: () => Promise<void>): void {
+  pendingWrites.set(key, task);
+  if (typeof window === 'undefined') return;
+  if (idleTimerId !== null) return;
+
+  if (typeof window.requestIdleCallback === 'function') {
+    usesRic = true;
+    idleTimerId = window.requestIdleCallback(
+      () => {
+        idleTimerId = null;
+        void flushPendingWrites();
+      },
+      { timeout: 250 }
+    );
+  } else {
+    usesRic = false;
+    idleTimerId = window.setTimeout(() => {
+      idleTimerId = null;
+      void flushPendingWrites();
+    }, 0);
+  }
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', () => {
+    void flushPendingWrites();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      void flushPendingWrites();
+    }
+  });
+}
+
 export function showToast(msg: string): void {
   toastMessage.value = msg;
   if (toastTimer !== null && typeof window !== 'undefined') {
@@ -130,7 +190,7 @@ export async function initStore(): Promise<void> {
   }
 }
 
-export async function updateSettings(patch: Partial<AppSettings>): Promise<void> {
+export function updateSettings(patch: Partial<AppSettings>): void {
   const next: AppSettings = { ...settings.value, ...patch, id: 'main' };
   settings.value = next;
   if (typeof patch.hapticsEnabled === 'boolean') {
@@ -139,14 +199,10 @@ export async function updateSettings(patch: Partial<AppSettings>): Promise<void>
   if (patch.language) {
     setLang(patch.language);
   }
-  try {
-    await saveSettings(next);
-  } catch {
-    // Ignore storage error
-  }
+  scheduleIdleWrite('settings', () => saveSettings(next));
 }
 
-export async function updateActiveSheet(patch: Partial<Pick<NotebookSheet, 'title' | 'content'>>): Promise<void> {
+export function updateActiveSheet(patch: Partial<Pick<NotebookSheet, 'title' | 'content'>>): void {
   const current = activeSheet.value;
   const updated: NotebookSheet = {
     ...current,
@@ -154,21 +210,13 @@ export async function updateActiveSheet(patch: Partial<Pick<NotebookSheet, 'titl
     updatedAt: Date.now(),
   };
   sheets.value = sheets.value.map((s) => (s.id === current.id ? updated : s));
-  try {
-    await putSheet(updated);
-  } catch {
-    // Ignore storage error
-  }
+  scheduleIdleWrite(`sheet:${updated.id}`, () => putSheet(updated));
 }
 
-export async function selectSheet(sheetId: string): Promise<void> {
+export function selectSheet(sheetId: string): void {
   if (!sheets.value.some((s) => s.id === sheetId)) return;
   activeSheetId.value = sheetId;
-  try {
-    await saveActiveSheetId(sheetId);
-  } catch {
-    // Ignore storage error
-  }
+  scheduleIdleWrite('activeSheetId', () => saveActiveSheetId(sheetId));
 }
 
 export async function createSheet(opts?: { title?: string; content?: string }): Promise<NotebookSheet> {
@@ -238,28 +286,20 @@ export async function removeSheet(sheetId: string): Promise<void> {
   showToast(getDict(lang.value).toast.sheetDeleted);
 }
 
-export async function updateSplitBill(updater: (prev: SplitBillState) => SplitBillState): Promise<void> {
+export function updateSplitBill(updater: (prev: SplitBillState) => SplitBillState): void {
   const next = { ...updater(splitBill.value), id: 'main' as const, updatedAt: Date.now() };
   splitBill.value = next;
-  try {
-    await saveSplitBill(next);
-  } catch {
-    // Ignore storage error
-  }
+  scheduleIdleWrite('splitBill', () => saveSplitBill(next));
 }
 
-export async function updateCurrencyRate(
+export function updateCurrencyRate(
   code: Exclude<CurrencyCode, 'IDR'>,
   value: number
-): Promise<void> {
+): void {
   const clean = Math.max(1, Math.round(value));
   const next = { ...rates.value, [code]: clean };
   rates.value = next;
-  try {
-    await saveRates(next);
-  } catch {
-    // Ignore storage error
-  }
+  scheduleIdleWrite('rates', () => saveRates(next));
 }
 
 export async function resetCurrencyRates(): Promise<void> {

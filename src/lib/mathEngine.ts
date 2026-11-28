@@ -348,27 +348,94 @@ function tryUnitConversion(
   };
 }
 
+type SingleEvalResult = { value: number; formatted: string; hint?: string } | null;
+
+const MAX_CACHE_SIZE = 500;
+const lineEvalCache = new Map<string, SingleEvalResult>();
+
+export function getLineCacheSize(): number {
+  return lineEvalCache.size;
+}
+
+export function clearLineCache(): void {
+  lineEvalCache.clear();
+}
+
+function setBoundedCache(key: string, val: SingleEvalResult): void {
+  if (lineEvalCache.size >= MAX_CACHE_SIZE) {
+    const firstKey = lineEvalCache.keys().next().value;
+    if (firstKey !== undefined) {
+      lineEvalCache.delete(firstKey);
+    }
+  }
+  lineEvalCache.set(key, val);
+}
+
+function serializeRates(rates: CurrencyRates): string {
+  return `${rates.USD},${rates.SGD},${rates.JPY},${rates.EUR},${rates.MYR}`;
+}
+
+function buildScopeSignature(raw: string, scope: Record<string, number>, definedVars: string[]): string | null {
+  const lower = raw.toLowerCase();
+  if (/\b(?:total|jumlah|sum|subtotal|avg|ans)\b/.test(lower)) {
+    return Object.entries(scope)
+      .map(([k, v]) => `${k}=${v}`)
+      .join(';');
+  }
+  const hits: string[] = [];
+  for (const name of definedVars) {
+    if (lower.includes(name)) {
+      hits.push(`${name}=${scope[name]}`);
+    }
+  }
+  return hits.length > 0 ? hits.join(';') : null;
+}
+
 function evaluateSingleExpression(
   raw: string,
   rates: CurrencyRates,
   scope: Record<string, number>,
-  lang: Lang
-): { value: number; formatted: string; hint?: string } | null {
+  lang: Lang,
+  ratesKey: string,
+  definedVars: string[]
+): SingleEvalResult {
+  const scopeSig = buildScopeSignature(raw, scope, definedVars);
+  const cacheKey = scopeSig
+    ? `${raw}\0${lang}\0${ratesKey}\0${scopeSig}`
+    : `${raw}\0${lang}\0${ratesKey}`;
+
+  if (lineEvalCache.has(cacheKey)) {
+    return lineEvalCache.get(cacheKey) ?? null;
+  }
+
+  let res: SingleEvalResult = null;
   const stacked = tryStackedDiscount(raw, scope, lang);
-  if (stacked) return stacked;
+  if (stacked) {
+    res = stacked;
+  } else {
+    const timeRange = tryTimeRange(raw, lang);
+    if (timeRange) {
+      res = timeRange;
+    } else {
+      const currency = tryCurrencyConversion(raw, rates, scope, lang);
+      if (currency) {
+        res = currency;
+      } else {
+        const unit = tryUnitConversion(raw, scope, lang);
+        if (unit) {
+          res = unit;
+        } else {
+          const num = evalMathExpr(raw, scope);
+          if (num !== null) {
+            res = { value: num, formatted: formatNumber(num, lang, 2) };
+          }
+        }
+      }
+    }
+  }
 
-  const timeRange = tryTimeRange(raw, lang);
-  if (timeRange) return timeRange;
-
-  const currency = tryCurrencyConversion(raw, rates, scope, lang);
-  if (currency) return currency;
-
-  const unit = tryUnitConversion(raw, scope, lang);
-  if (unit) return unit;
-
-  const num = evalMathExpr(raw, scope);
-  if (num === null) return null;
-  return { value: num, formatted: formatNumber(num, lang, 2) };
+  setBoundedCache(cacheKey, res);
+  return res;
 }
 
 export function evaluateDocument(
@@ -379,6 +446,8 @@ export function evaluateDocument(
   const lines = content.split(/\r?\n/);
   const results: LineResult[] = [];
   const scope: Record<string, number> = {};
+  const definedVars: string[] = [];
+  const ratesKey = serializeRates(rates);
   let blockValues: number[] = [];
   let lastBlockValues: number[] = [];
 
@@ -462,8 +531,11 @@ export function evaluateDocument(
     if (assignMatch) {
       const varName = assignMatch[1].toLowerCase();
       const rhs = assignMatch[2].trim();
-      const evaluated = evaluateSingleExpression(rhs, rates, scope, lang);
+      const evaluated = evaluateSingleExpression(rhs, rates, scope, lang, ratesKey, definedVars);
       if (evaluated) {
+        if (!Object.prototype.hasOwnProperty.call(scope, varName)) {
+          definedVars.push(varName);
+        }
         scope[varName] = evaluated.value;
         scope.ans = evaluated.value;
         blockValues.push(evaluated.value);
@@ -492,7 +564,7 @@ export function evaluateDocument(
       continue;
     }
 
-    const evaluated = evaluateSingleExpression(trimmed, rates, scope, lang);
+    const evaluated = evaluateSingleExpression(trimmed, rates, scope, lang, ratesKey, definedVars);
     if (evaluated) {
       scope.ans = evaluated.value;
       blockValues.push(evaluated.value);
