@@ -62,6 +62,7 @@ export interface Translations {
   tabs: Record<TabId, string>;
   toast: {
     copied: string;
+    copiedValue: (val: string) => string;
     cleared: string;
     saved: string;
     sheetAdded: string;
@@ -86,6 +87,7 @@ export interface Translations {
     addLineAria: string;
     removeLineAria: string;
     copyAnswerAria: string;
+    reuseAnswerAria: string;
     totalLabel: string;
     linesCount: (count: number) => string;
     copyTotalBtn: string;
@@ -96,6 +98,7 @@ export interface Translations {
     dockTotal: string;
     stackedHint: (effPct: string, saved: string) => string;
     hoursHint: (hours: string) => string;
+    helperChips: Array<{ label: string; insert: string }>;
   };
   split: {
     badge: string;
@@ -229,6 +232,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
     },
     toast: {
       copied: 'Disalin!',
+      copiedValue: (val) => `Disalin: ${val}`,
       cleared: 'Kertas dibersihkan.',
       saved: 'Tersimpan di perangkat.',
       sheetAdded: 'Catatan baru dibuka!',
@@ -253,6 +257,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       addLineAria: 'Tambah baris baru',
       removeLineAria: 'Hapus baris ini',
       copyAnswerAria: 'Ketuk untuk salin hasil',
+      reuseAnswerAria: 'Masukkan hasil ke baris aktif',
       totalLabel: 'TOTAL CATATAN',
       linesCount: (count) => `${count} baris terhitung`,
       copyTotalBtn: 'Salin Total',
@@ -263,6 +268,13 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       dockTotal: 'total',
       stackedHint: (effPct, saved) => `Diskon asli ${effPct}% · Hemat ${saved}`,
       hoursHint: (hours) => `${hours} jam`,
+      helperChips: [
+        { label: '+ Diskon %', insert: '300k - 20%' },
+        { label: '+ Pajak 11%', insert: '150k + 11%' },
+        { label: 'Kurs USD→IDR', insert: '18.5 USD ke IDR' },
+        { label: 'Hitung Jam', insert: '08:00 ke 17:30 - 45m' },
+        { label: 'Total Semua', insert: 'total' },
+      ],
     },
     split: {
       badge: 'PATUNGAN MEJA',
@@ -426,6 +438,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
     },
     toast: {
       copied: 'Copied!',
+      copiedValue: (val) => `Copied: ${val}`,
       cleared: 'Sheet cleared.',
       saved: 'Saved on device.',
       sheetAdded: 'New sheet ready!',
@@ -450,6 +463,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       addLineAria: 'Add new line',
       removeLineAria: 'Clear this line',
       copyAnswerAria: 'Tap to copy answer',
+      reuseAnswerAria: 'Insert result into active line',
       totalLabel: 'SHEET TOTAL',
       linesCount: (count) => `${count} calculated lines`,
       copyTotalBtn: 'Copy Total',
@@ -460,6 +474,13 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       dockTotal: 'total',
       stackedHint: (effPct, saved) => `Real discount ${effPct}% · Saved ${saved}`,
       hoursHint: (hours) => `${hours} hrs`,
+      helperChips: [
+        { label: '+ Discount %', insert: '300k - 20%' },
+        { label: '+ Tax 11%', insert: '150k + 11%' },
+        { label: 'USD→IDR', insert: '18.5 USD to IDR' },
+        { label: 'Work Hours', insert: '08:00 to 17:30 - 45m' },
+        { label: 'Total All', insert: 'total' },
+      ],
     },
     split: {
       badge: 'TABLE SPLIT',

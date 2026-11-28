@@ -12,8 +12,8 @@ export async function impactLight(): Promise<void> {
   try {
     if (Capacitor.isNativePlatform()) {
       await Haptics.impact({ style: ImpactStyle.Light });
-    } else if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-      navigator.vibrate(10);
+    } else if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(8);
     }
   } catch {
     // Ignore haptics errors on unsupported runtimes
@@ -25,8 +25,8 @@ export async function impactMedium(): Promise<void> {
   try {
     if (Capacitor.isNativePlatform()) {
       await Haptics.impact({ style: ImpactStyle.Medium });
-    } else if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-      navigator.vibrate(18);
+    } else if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(15);
     }
   } catch {
     // Ignore haptics errors on unsupported runtimes
@@ -38,8 +38,8 @@ export async function notifySuccess(): Promise<void> {
   try {
     if (Capacitor.isNativePlatform()) {
       await Haptics.notification({ type: NotificationType.Success });
-    } else if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-      navigator.vibrate([12, 35, 22]);
+    } else if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(15);
     }
   } catch {
     // Ignore haptics errors on unsupported runtimes
@@ -51,8 +51,8 @@ export async function notifyWarning(): Promise<void> {
   try {
     if (Capacitor.isNativePlatform()) {
       await Haptics.notification({ type: NotificationType.Warning });
-    } else if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-      navigator.vibrate([22, 40, 22]);
+    } else if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate([15, 30, 15]);
     }
   } catch {
     // Ignore haptics errors on unsupported runtimes

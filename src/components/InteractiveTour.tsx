@@ -84,8 +84,8 @@ export function InteractiveTour() {
     if (!pillPopRef.current) return;
     gsap.fromTo(
       pillPopRef.current,
-      { scale: 0.84, y: 3 },
-      { scale: 1, y: 0, duration: 0.32, ease: 'back.out(2)' }
+      { scale: 0.88, y: 2 },
+      { scale: 1, y: 0, duration: 0.14, ease: 'power2.out' }
     );
   }, []);
 
@@ -117,11 +117,9 @@ export function InteractiveTour() {
     };
 
     updateRect();
-    const t1 = window.setTimeout(updateRect, 200);
-    const t2 = window.setTimeout(updateRect, 420);
+    const t1 = window.setTimeout(updateRect, 90);
     return () => {
       window.clearTimeout(t1);
-      window.clearTimeout(t2);
     };
   }, []);
 
@@ -137,7 +135,7 @@ export function InteractiveTour() {
       const timer = window.setTimeout(() => {
         cleanupInner = measureTarget(true);
         popPill();
-      }, 65);
+      }, 30);
       cleanupInner = () => window.clearTimeout(timer);
     });
 
@@ -160,8 +158,8 @@ export function InteractiveTour() {
       left: rect.left,
       width: rect.width,
       height: rect.height,
-      duration: 0.34,
-      ease: 'power3.out',
+      duration: 0.14,
+      ease: 'power2.out',
     });
   }, [isOpen, rect]);
 

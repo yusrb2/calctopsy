@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { CircleHelp } from 'lucide-preact';
 import { BridgeModal } from './components/BridgeModal';
 import { CalctopsyLogo } from './components/CalctopsyLogo';
@@ -9,13 +9,15 @@ import { SplitBillDesk } from './components/SplitBillDesk';
 import { TabNav } from './components/TabNav';
 import { ToastBar } from './components/ToastBar';
 import { cn } from './lib/cn';
-import { impactLight } from './lib/haptics';
+import { formatIdr } from './lib/currencyRates';
+import { impactLight, impactMedium } from './lib/haptics';
 import { getDict, lang, setLang } from './lib/i18n';
 import { exportBinaryBlob } from './lib/qrSync';
 import { renderSheetReceiptPng } from './lib/receiptCanvas';
 import {
   activeSheet,
   activeTab,
+  bridgeTarget,
   evaluatedLines,
   initStore,
   isHydrated,
@@ -26,6 +28,8 @@ import {
 
 export function App() {
   const autoTriggeredTour = useRef(false);
+  const [keyboardCompact, setKeyboardCompact] = useState(false);
+  const [insertTotalTrigger, setInsertTotalTrigger] = useState(0);
 
   useEffect(() => {
     void initStore();
@@ -38,25 +42,81 @@ export function App() {
     if (!hasCompletedTour()) {
       const timer = window.setTimeout(() => {
         openTour(0);
-      }, 280);
-      const handleExportReceipt = async () => {
-    const sheet = activeSheet.value;
-    const blob = await renderSheetReceiptPng({
-      title: sheet.title,
-      lines: evaluatedLines.value,
-      grandTotal: sheetGrandTotal.value.sum,
-      lang: currentLang,
-    });
-    const filename = `calctopsy-receipt-${Date.now()}.png`;
-    const res = await exportBinaryBlob({ filename, blob });
-    showToast(
-      res === 'shared' ? dict.toast.sharedFile(filename) : dict.toast.exportedFile(filename)
-    );
-  };
-
-  return () => window.clearTimeout(timer);
+      }, 180);
+      return () => window.clearTimeout(timer);
     }
   }, [hydrated]);
+
+  // Hide TabNav only when virtual mobile keyboard shrinks viewport height while editing
+  useEffect(() => {
+    const checkViewport = () => {
+      const vv = window.visualViewport;
+      const height = vv ? vv.height : window.innerHeight;
+      const activeTag = document.activeElement?.tagName;
+      const isEditing = activeTag === 'INPUT' || activeTag === 'TEXTAREA';
+      setKeyboardCompact(isEditing && height < 520);
+    };
+
+    window.visualViewport?.addEventListener('resize', checkViewport);
+    window.addEventListener('resize', checkViewport);
+    window.addEventListener('focusin', checkViewport);
+    window.addEventListener('focusout', checkViewport);
+
+    return () => {
+      window.visualViewport?.removeEventListener('resize', checkViewport);
+      window.removeEventListener('resize', checkViewport);
+      window.removeEventListener('focusin', checkViewport);
+      window.removeEventListener('focusout', checkViewport);
+    };
+  }, []);
+
+  // Desktop keyboard shortcuts: Ctrl+1/2/3 tabs, Alt+T insert total, Ctrl+Shift+C copy total, Escape close
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && !e.shiftKey && !e.altKey) {
+        if (e.key === '1') {
+          e.preventDefault();
+          activeTab.value = 'calc';
+          return;
+        }
+        if (e.key === '2') {
+          e.preventDefault();
+          activeTab.value = 'split';
+          return;
+        }
+        if (e.key === '3') {
+          e.preventDefault();
+          activeTab.value = 'sheets';
+          return;
+        }
+      }
+
+      if (mod && e.shiftKey && (e.key === 'C' || e.key === 'c')) {
+        e.preventDefault();
+        const totalVal = sheetGrandTotal.value.sum;
+        void impactMedium();
+        void navigator.clipboard?.writeText(String(Math.round(totalVal)));
+        const dictNow = getDict(lang.value);
+        showToast(dictNow.toast.copiedValue(formatIdr(totalVal, lang.value)));
+        return;
+      }
+
+      if (e.altKey && !mod && (e.key === 't' || e.key === 'T')) {
+        e.preventDefault();
+        activeTab.value = 'calc';
+        setInsertTotalTrigger((n) => n + 1);
+        return;
+      }
+
+      if (e.key === 'Escape' && bridgeTarget.value) {
+        bridgeTarget.value = null;
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const currentLang = lang.value;
   const dict = getDict(currentLang);
@@ -85,9 +145,9 @@ export function App() {
   };
 
   return (
-    <div class="min-h-dvh calc-canvas text-ink">
-      {/* Top Tactile Pill Header */}
-      <header class="sticky top-0 z-30 pt-[max(0.65rem,env(safe-area-inset-top))] px-3.5 pb-1.5">
+    <div class="h-dvh flex flex-col overflow-hidden calc-canvas text-ink">
+      {/* Top Tactile Pill Header (pinned cleanly when keyboard opens) */}
+      <header class="shrink-0 z-30 pt-[max(0.55rem,env(safe-area-inset-top))] px-3.5 pb-1">
         <div class="max-w-lg mx-auto rounded-full bg-surface border-[1.5px] border-border shadow-[2px_2px_0px_#181A1C] px-3 py-1.5 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <CalctopsyLogo class="w-8 h-8 shrink-0" />
@@ -144,29 +204,34 @@ export function App() {
         </div>
       </header>
 
-      <main class="max-w-lg mx-auto px-3.5 sm:px-4 pt-2 pb-[calc(5.5rem+env(safe-area-inset-bottom))] space-y-4">
-        {!isHydrated.value ? (
+      {!isHydrated.value ? (
+        <main class="flex-1 min-h-0 max-w-lg w-full mx-auto px-3.5 pt-2">
           <section class="paper-card p-6 text-center space-y-2">
             <span class="paper-pill text-[11px] bg-signal-soft text-signal border border-border">
               {dict.loading.badge}
             </span>
             <p class="text-sm font-medium text-ink-muted">{dict.loading.subtitle}</p>
           </section>
-        ) : (
-          <>
-            {currentTab === 'calc' && (
-              <NotepadCalc onExportReceipt={() => void handleExportReceipt()} />
-            )}
-            {currentTab === 'split' && <SplitBillDesk />}
-            {currentTab === 'sheets' && <SheetsToolsDesk />}
-          </>
-        )}
-      </main>
+        </main>
+      ) : currentTab === 'calc' ? (
+        <main class="flex-1 min-h-0 flex flex-col max-w-lg w-full mx-auto px-3 sm:px-4 pt-1.5 pb-1.5">
+          <NotepadCalc
+            onExportReceipt={() => void handleExportReceipt()}
+            insertTotalTrigger={insertTotalTrigger}
+          />
+        </main>
+      ) : (
+        <main class="flex-1 min-h-0 overflow-y-auto max-w-lg w-full mx-auto px-3.5 sm:px-4 pt-2 pb-4 space-y-4">
+          {currentTab === 'split' && <SplitBillDesk />}
+          {currentTab === 'sheets' && <SheetsToolsDesk />}
+        </main>
+      )}
 
       <ToastBar />
 
       <TabNav
         activeTab={currentTab}
+        hidden={keyboardCompact && currentTab === 'calc'}
         onSelect={(tab) => {
           activeTab.value = tab;
         }}

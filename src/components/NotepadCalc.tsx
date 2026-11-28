@@ -1,4 +1,4 @@
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { ArrowRight, Check, Copy, Plus, Receipt, Trash2 } from 'lucide-preact';
 import { cn } from '../lib/cn';
 import { formatIdr, formatNumber } from '../lib/currencyRates';
@@ -16,9 +16,10 @@ import { SymbolDock } from './SymbolDock';
 
 interface NotepadCalcProps {
   onExportReceipt?: () => void;
+  insertTotalTrigger?: number;
 }
 
-export function NotepadCalc({ onExportReceipt }: NotepadCalcProps) {
+export function NotepadCalc({ onExportReceipt, insertTotalTrigger = 0 }: NotepadCalcProps) {
   const currentLang = lang.value;
   const dict = getDict(currentLang);
   const sheet = activeSheet.value;
@@ -29,6 +30,7 @@ export function NotepadCalc({ onExportReceipt }: NotepadCalcProps) {
   const [confirmClear, setConfirmClear] = useState(false);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
+  const prevTrigger = useRef(insertTotalTrigger);
 
   const lines = sheet.content.split(/\r?\n/);
 
@@ -48,8 +50,20 @@ export function NotepadCalc({ onExportReceipt }: NotepadCalcProps) {
     });
   };
 
+  const handleInsertTotalLine = () => {
+    const clean = lines.length === 1 && lines[0].trim() === '' ? ['total'] : [...lines, 'total'];
+    commitLines(clean);
+    focusRow(clean.length - 1, 5);
+  };
+
+  useEffect(() => {
+    if (insertTotalTrigger !== prevTrigger.current) {
+      prevTrigger.current = insertTotalTrigger;
+      handleInsertTotalLine();
+    }
+  });
+
   const handleLineChange = (idx: number, nextVal: string) => {
-    // Support pasting multi-line text into any row
     if (nextVal.includes('\n')) {
       const pasted = nextVal.split(/\r?\n/);
       const next = [...lines.slice(0, idx), ...pasted, ...lines.slice(idx + 1)];
@@ -113,23 +127,17 @@ export function NotepadCalc({ onExportReceipt }: NotepadCalcProps) {
     focusRow(targetIdx, nextCaret);
   };
 
-  const handleInsertTotalLine = () => {
-    const clean = lines.length === 1 && lines[0].trim() === '' ? ['total'] : [...lines, 'total'];
-    commitLines(clean);
-    focusRow(clean.length - 1, 5);
-  };
-
-  const handleCopyText = async (text: string, idx?: number) => {
-    void impactLight();
+  const handleCopyAnswer = async (rawCopy: string, displayLabel: string, idx?: number) => {
+    void impactMedium();
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(rawCopy);
     } catch {
-      // Fallback ignored if clipboard blocked
+      // Ignore clipboard failure
     }
-    showToast(dict.toast.copied);
+    showToast(dict.toast.copiedValue(displayLabel));
     if (typeof idx === 'number') {
       setCopiedIdx(idx);
-      window.setTimeout(() => setCopiedIdx(null), 1100);
+      window.setTimeout(() => setCopiedIdx(null), 950);
     }
   };
 
@@ -143,14 +151,17 @@ export function NotepadCalc({ onExportReceipt }: NotepadCalcProps) {
     };
   };
 
+  const activeLineEmpty = (lines[Math.min(focusedIdx, lines.length - 1)] ?? '').trim() === '';
+  const sheetEmpty = sheet.content.trim() === '';
+  const showHelperChips = sheetEmpty || activeLineEmpty;
   const grandFormatted = formatIdr(grand.sum, currentLang);
 
   return (
-    <div class="space-y-3">
-      {/* Main Tactile Paper-Tape Notepad */}
-      <section data-tour="paper-tape" class="paper-card overflow-hidden">
+    <div class="flex-1 min-h-0 flex flex-col gap-2">
+      {/* Scrollable Thermal Paper-Tape Sheet */}
+      <section data-tour="paper-tape" class="paper-card flex-1 min-h-0 flex flex-col overflow-hidden">
         {/* Sheet Title & Action Strip */}
-        <div class="px-4 pt-3.5 pb-2.5 bg-surface flex items-center justify-between gap-2 border-b-[1.5px] border-border">
+        <div class="shrink-0 px-3.5 pt-3 pb-2 bg-surface flex items-center justify-between gap-2 border-b-[1.5px] border-border">
           <input
             type="text"
             value={sheet.title}
@@ -215,16 +226,21 @@ export function NotepadCalc({ onExportReceipt }: NotepadCalcProps) {
           </div>
         </div>
 
-        {/* Paper-Tape Rows */}
-        <div class="divide-y divide-dashed divide-perforation bg-surface">
+        {/* Scrollable Paper-Tape Rows */}
+        <div class="flex-1 min-h-0 overflow-y-auto divide-y divide-dashed divide-perforation bg-surface">
           {rows.map((row, idx) => {
             const isHeader = row.kind === 'header';
             const isSummary = row.kind === 'summary';
             const hasAnswer = row.value !== null && row.formatted !== '';
+            const reuseToken = row.varName
+              ? row.varName
+              : row.value !== null
+                ? String(Math.round(row.value * 100) / 100)
+                : '';
 
             return (
-              <div key={idx} class="px-3.5 py-2 transition-colors focus-within:bg-well/35">
-                <div class="flex items-center gap-2 min-h-[34px]">
+              <div key={idx} class="px-3 py-1.5 transition-colors focus-within:bg-well/35">
+                <div class="flex items-center gap-1.5 min-h-[34px]">
                   <span class="mono-num text-[11px] font-bold text-ink-muted/70 w-5 text-right select-none shrink-0">
                     {idx + 1}
                   </span>
@@ -255,31 +271,52 @@ export function NotepadCalc({ onExportReceipt }: NotepadCalcProps) {
                   {hasAnswer && (
                     <div
                       aria-hidden="true"
-                      class="hidden xs:block sm:block flex-1 max-w-[48px] min-w-[10px] border-b-[1.5px] border-dotted border-perforation"
+                      class="hidden sm:block flex-1 max-w-[40px] min-w-[8px] border-b-[1.5px] border-dotted border-perforation"
                     />
                   )}
 
                   {hasAnswer && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        void handleCopyText(
-                          row.value !== null ? formatNumber(row.value, currentLang, 2) : row.formatted,
-                          idx
-                        )
-                      }
-                      aria-label={dict.calc.copyAnswerAria}
-                      title={dict.calc.copyAnswerAria}
-                      class={cn(
-                        'shrink-0 px-2.5 py-1 rounded-full mono-num text-xs sm:text-[13px] font-bold flex items-center gap-1 cursor-pointer transition-transform',
-                        isSummary
-                          ? 'bg-signal text-surface border-[1.5px] border-border shadow-[2px_2px_0px_#181A1C] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none'
-                          : 'amber-pill'
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void handleCopyAnswer(
+                            row.value !== null
+                              ? String(Math.round(row.value * 100) / 100)
+                              : row.formatted,
+                            row.formatted,
+                            idx
+                          )
+                        }
+                        aria-label={dict.calc.copyAnswerAria}
+                        title={dict.calc.copyAnswerAria}
+                        class={cn(
+                          'px-2.5 py-1 rounded-full mono-num text-xs sm:text-[13px] font-bold flex items-center gap-1 cursor-pointer',
+                          isSummary
+                            ? 'bg-signal text-surface border-[1.5px] border-border shadow-[2px_2px_0px_#181A1C] active:translate-x-[1.5px] active:translate-y-[1.5px] active:shadow-none'
+                            : 'amber-pill'
+                        )}
+                      >
+                        <span>{row.formatted}</span>
+                        {copiedIdx === idx && <Check class="w-3 h-3" strokeWidth={2.75} />}
+                      </button>
+
+                      {reuseToken && idx !== focusedIdx && (
+                        <button
+                          type="button"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => {
+                            void impactLight();
+                            handleInsertToken(reuseToken);
+                          }}
+                          aria-label={dict.calc.reuseAnswerAria}
+                          title={dict.calc.reuseAnswerAria}
+                          class="paper-key w-6 h-6 rounded-full bg-well text-ink mono-num text-xs font-bold flex items-center justify-center"
+                        >
+                          +
+                        </button>
                       )}
-                    >
-                      <span>{row.formatted}</span>
-                      {copiedIdx === idx && <Check class="w-3 h-3" strokeWidth={2.75} />}
-                    </button>
+                    </div>
                   )}
 
                   {lines.length > 1 && row.raw.trim() !== '' && (
@@ -299,7 +336,7 @@ export function NotepadCalc({ onExportReceipt }: NotepadCalcProps) {
                 </div>
 
                 {row.hint && (
-                  <div class="pl-7 pt-0.5 text-[11px] font-semibold text-signal">
+                  <div class="pl-6 pt-0.5 text-[11px] font-semibold text-signal">
                     {row.hint}
                   </div>
                 )}
@@ -307,69 +344,95 @@ export function NotepadCalc({ onExportReceipt }: NotepadCalcProps) {
             );
           })}
         </div>
-
-        {/* Ledger Grand Total Footer */}
-        <div
-          data-tour="walletomy-bridge"
-          class="bg-well/80 border-t-[1.5px] border-border px-4 py-3 space-y-2.5"
-        >
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <div class="mono-num text-[10px] font-bold uppercase tracking-wider text-ink-muted">
-                {dict.calc.totalLabel} · {dict.calc.linesCount(grand.calcCount)}
-              </div>
-              <div class="mono-num text-xl sm:text-2xl font-bold text-ink leading-tight mt-0.5">
-                {grandFormatted}
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => void handleCopyText(String(Math.round(grand.sum)))}
-              disabled={grand.calcCount === 0}
-              class="paper-key bg-surface text-ink text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 shrink-0"
-            >
-              <Copy class="w-3.5 h-3.5" strokeWidth={2.25} />
-              <span>{dict.calc.copyTotalBtn}</span>
-            </button>
-          </div>
-
-          <div class="flex items-center gap-2">
-            {onExportReceipt && (
-              <button
-                type="button"
-                onClick={() => {
-                  void impactLight();
-                  onExportReceipt();
-                }}
-                disabled={grand.calcCount === 0}
-                class="paper-key bg-surface text-ink text-xs font-bold px-3 py-2.5 rounded-xl flex items-center justify-center gap-1.5"
-              >
-                <Receipt class="w-3.5 h-3.5" strokeWidth={2.25} />
-                <span>{dict.calc.receiptBtn}</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => openBridgeForAmount(grand.sum, sheet.title)}
-              disabled={grand.sum <= 0}
-              class="paper-key flex-1 bg-signal text-surface text-xs font-bold px-3.5 py-2.5 rounded-xl flex items-center justify-center gap-1.5"
-            >
-              <span>{dict.calc.sendWalletomyBtn}</span>
-              <ArrowRight class="w-4 h-4" strokeWidth={2.5} />
-            </button>
-          </div>
-        </div>
       </section>
 
+      {/* Clickable Inline Helper Chips on Blank Line / Empty Sheet */}
+      {showHelperChips && (
+        <div class="shrink-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          {dict.calc.helperChips.map((chip) => (
+            <button
+              key={chip.label}
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                void impactLight();
+                if (chip.insert === 'total') {
+                  handleInsertTotalLine();
+                } else {
+                  handleInsertToken(chip.insert);
+                }
+              }}
+              class="paper-key bg-surface text-ink text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0"
+            >
+              {chip.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Sticky Compact Grand Total + Walletomy Strip */}
+      <div
+        data-tour="walletomy-bridge"
+        class="shrink-0 paper-card bg-surface px-3.5 py-2 flex items-center justify-between gap-2"
+      >
+        <div class="min-w-0">
+          <div class="mono-num text-[10px] font-bold uppercase tracking-wider text-ink-muted truncate">
+            {dict.calc.totalLabel} · {dict.calc.linesCount(grand.calcCount)}
+          </div>
+          <div class="mono-num text-base sm:text-lg font-bold text-ink leading-tight">
+            {grandFormatted}
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => void handleCopyAnswer(String(Math.round(grand.sum)), grandFormatted)}
+            disabled={grand.calcCount === 0}
+            aria-label={dict.calc.copyTotalBtn}
+            title={dict.calc.copyTotalBtn}
+            class="paper-key bg-well text-ink text-xs font-bold p-2 rounded-xl flex items-center justify-center"
+          >
+            <Copy class="w-3.5 h-3.5" strokeWidth={2.25} />
+          </button>
+
+          {onExportReceipt && (
+            <button
+              type="button"
+              onClick={() => {
+                void impactLight();
+                onExportReceipt();
+              }}
+              disabled={grand.calcCount === 0}
+              aria-label={dict.calc.receiptBtn}
+              title={dict.calc.receiptBtn}
+              class="paper-key bg-well text-ink text-xs font-bold p-2 rounded-xl flex items-center justify-center"
+            >
+              <Receipt class="w-3.5 h-3.5" strokeWidth={2.25} />
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => openBridgeForAmount(grand.sum, sheet.title)}
+            disabled={grand.sum <= 0}
+            class="paper-key bg-signal text-surface text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1"
+          >
+            <span>{dict.calc.dockWalletomy}</span>
+            <ArrowRight class="w-3.5 h-3.5" strokeWidth={2.5} />
+          </button>
+        </div>
+      </div>
+
       {/* Fitts-Law Thumb Symbol Keybar */}
-      <SymbolDock
-        onInsert={handleInsertToken}
-        onInsertTotalLine={handleInsertTotalLine}
-        onSendToWalletomy={() => openBridgeForAmount(grand.sum, sheet.title)}
-        canSendWalletomy={grand.sum > 0}
-      />
+      <div class="shrink-0">
+        <SymbolDock
+          onInsert={handleInsertToken}
+          onInsertTotalLine={handleInsertTotalLine}
+          onSendToWalletomy={() => openBridgeForAmount(grand.sum, sheet.title)}
+          canSendWalletomy={grand.sum > 0}
+        />
+      </div>
     </div>
   );
 }

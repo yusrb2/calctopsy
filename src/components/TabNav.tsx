@@ -7,6 +7,7 @@ import type { TabId } from '../types/calctopsy';
 interface TabNavProps {
   activeTab: TabId;
   onSelect: (tab: TabId) => void;
+  hidden?: boolean;
 }
 
 const TAB_ITEMS: Array<{
@@ -19,7 +20,7 @@ const TAB_ITEMS: Array<{
 ];
 
 function renderTabIcon(id: TabId, isActive: boolean) {
-  const cls = cn('w-[18px] h-[18px] transition-transform duration-150', isActive && 'scale-105');
+  const cls = cn('w-[18px] h-[18px] transition-transform duration-100', isActive && 'scale-105');
   switch (id) {
     case 'calc':
       return <Calculator class={cls} strokeWidth={2.25} />;
@@ -30,15 +31,16 @@ function renderTabIcon(id: TabId, isActive: boolean) {
   }
 }
 
-export function TabNav({ activeTab, onSelect }: TabNavProps) {
+export function TabNav({ activeTab, onSelect, hidden = false }: TabNavProps) {
+  if (hidden) return null;
   const dict = getDict(lang.value);
 
   return (
     <nav
       aria-label="Primary navigation"
-      class="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-0 z-40 px-3.5 pointer-events-none"
+      class="shrink-0 z-40 px-3.5 pt-1 pb-[max(0.6rem,env(safe-area-inset-bottom))]"
     >
-      <div class="max-w-[420px] mx-auto rounded-full bg-graphite text-surface p-1.5 border-[1.5px] border-border shadow-[0_12px_24px_-6px_rgba(24,26,28,0.42)] grid grid-cols-3 gap-1 pointer-events-auto">
+      <div class="max-w-[420px] mx-auto rounded-full bg-graphite text-surface p-1.5 border-[1.5px] border-border shadow-[0_8px_18px_-6px_rgba(24,26,28,0.38)] grid grid-cols-3 gap-1">
         {TAB_ITEMS.map((tab) => {
           const isActive = activeTab === tab.id;
           const label = dict.tabs[tab.id];
@@ -55,7 +57,7 @@ export function TabNav({ activeTab, onSelect }: TabNavProps) {
               }}
               aria-current={isActive ? 'page' : undefined}
               class={cn(
-                'paper-btn flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-full min-h-[46px]',
+                'paper-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-full min-h-[44px]',
                 isActive
                   ? tab.activeClass
                   : 'bg-transparent text-surface/75 hover:text-surface hover:bg-surface/10'
