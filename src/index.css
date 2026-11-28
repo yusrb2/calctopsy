@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #F3EFE6;
+  --color-surface: #FAF8F3;
+  --color-well: #E6E0D2;
+  --color-border: #161917;
+  --color-perforation: #BDB5A4;
+
+  --color-ink: #161917;
+  --color-ink-muted: #585E58;
+
+  --color-spruce: #1B4332;
+  --color-spruce-mid: #2D6A4F;
+  --color-spruce-soft: #DDEAE2;
+
+  --color-marigold: #FDE047;
+  --color-terracotta: #C2410C;
+  --color-terracotta-soft: #FBE8DF;
+
+  --font-display: 'Fredoka', ui-rounded, system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #F3EFE6;
+    color: #161917;
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: contain;
+    overflow-x: clip;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+}
+
+/* Warm unbleached oat paper with subtle inline SVG paper fiber grain */
+.oat-canvas {
+  background-color: #F3EFE6;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='none' stroke='%23BDB5A4' stroke-opacity='0.24' stroke-width='0.8'%3E%3Cpath d='M12 22c6-2 10 1 15 0'/%3E%3Cpath d='M84 18c5 2 9-1 14 1'/%3E%3Cpath d='M42 66c7-1 11 2 16 0'/%3E%3Cpath d='M108 82c4-2 9 1 13 0'/%3E%3Cpath d='M18 112c5 1 10-2 14 0'/%3E%3Cpath d='M72 124c6-2 11 1 16-1'/%3E%3C/g%3E%3Cg fill='%23161917' fill-opacity='0.035'%3E%3Ccircle cx='28' cy='40' r='0.9'/%3E%3Ccircle cx='98' cy='46' r='0.8'/%3E%3Ccircle cx='62' cy='96' r='0.9'/%3E%3Ccircle cx='124' cy='116' r='0.8'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 140px 140px;
+}
+
+.paper-card {
+  background-color: #FAF8F3;
+  border: 1.5px solid #161917;
+  box-shadow: 2px 2px 0px #161917;
+  border-radius: 22px;
+}
+
+.paper-well {
+  background-color: #E6E0D2;
+  border: 1.5px solid #161917;
+  border-radius: 14px;
+}
+
+.paper-key {
+  border: 1.5px solid #161917;
+  box-shadow: 2px 2px 0px #161917;
+  transition: transform 80ms ease, box-shadow 80ms ease, background-color 120ms ease;
+  cursor: pointer;
+  user-select: none;
+}
+
+.paper-key:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.paper-key:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.paper-btn {
+  transition: transform 80ms ease, background-color 120ms ease, opacity 120ms ease;
+  cursor: pointer;
+  user-select: none;
+}
+
+.paper-btn:active:not(:disabled) {
+  transform: translate(1px, 1px);
+}
+
+.paper-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.marigold-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background-color: #FDE047;
+  color: #161917;
+  border: 1.5px solid #161917;
+  box-shadow: 2px 2px 0px #161917;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  border-radius: 9999px;
+}
+
+.marigold-pill:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.paper-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-radius: 9999px;
+  padding: 3px 10px;
+}
+
+.ledger-rule {
+  border-top: 1px dashed #BDB5A4;
+}
+
+.mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
