@@ -1,6 +1,7 @@
-import { useEffect } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 import { CircleHelp } from 'lucide-preact';
 import { CalctopsyLogo } from './components/CalctopsyLogo';
+import { hasCompletedTour, InteractiveTour, openTour } from './components/InteractiveTour';
 import { NotepadCalc } from './components/NotepadCalc';
 import { TabNav } from './components/TabNav';
 import { ToastBar } from './components/ToastBar';
@@ -15,9 +16,23 @@ import {
 } from './store/calctopsyStore';
 
 export function App() {
+  const autoTriggeredTour = useRef(false);
+
   useEffect(() => {
     void initStore();
   }, []);
+
+  const hydrated = isHydrated.value;
+  useEffect(() => {
+    if (!hydrated || autoTriggeredTour.current) return;
+    autoTriggeredTour.current = true;
+    if (!hasCompletedTour()) {
+      const timer = window.setTimeout(() => {
+        openTour(0);
+      }, 280);
+      return () => window.clearTimeout(timer);
+    }
+  }, [hydrated]);
 
   const currentLang = lang.value;
   const dict = getDict(currentLang);
@@ -76,6 +91,10 @@ export function App() {
 
             <button
               type="button"
+              onClick={() => {
+                void impactLight();
+                openTour(0);
+              }}
               aria-label={dict.header.tourAria}
               title={dict.header.tourAria}
               class="paper-key w-8 h-8 rounded-full bg-marigold text-ink flex items-center justify-center shrink-0"
@@ -126,6 +145,8 @@ export function App() {
           activeTab.value = tab;
         }}
       />
+
+      <InteractiveTour />
     </div>
   );
 }
